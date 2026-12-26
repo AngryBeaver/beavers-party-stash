@@ -3,7 +3,7 @@
 // that actor. The Gamemaster drops an actor onto the party to add it.
 
 import { NS, bsi, coinIdOf, dataOf, g, hasWeight, i18n, normalize, valueOf, valueText, weightOf, qtyOf, round, stashWeight, withShare, type Member } from "./stash.ts";
-import { coinsIn, putIn, takeOut } from "./moves.ts";
+import { addFound, coinsIn, putIn, takeOut } from "./moves.ts";
 
 const TEMPLATE = `modules/${NS}/templates/stash.hbs`;
 
@@ -130,7 +130,8 @@ export function stashSheetClass() {
       const log = [...data.log].reverse().slice(0, 50).map((e) => ({
         ...e,
         when: new Date(e.at).toLocaleString(),
-        arrow: e.op === "in" ? "fa-arrow-right-to-bracket" : "fa-arrow-right-from-bracket",
+        arrow: e.op === "in" ? "fa-arrow-right-to-bracket" : e.op === "add" ? "fa-plus" : "fa-arrow-right-from-bracket",
+        verb: i18n(e.op === "in" ? "putIn" : e.op === "add" ? "added" : "tookOut"),
       }));
       return {
         ...context,
@@ -232,7 +233,12 @@ export function stashSheetClass() {
       const stash = this.document;
       if (data?.type === "Item") {
         const item = await g.fromUuid(data.uuid);
-        if (!item?.parent || item.parent === stash) return;
+        if (!item || item.parent === stash) return;
+        // from the Items sidebar or a compendium: the Gamemaster adds a copy
+        if (!item.parent) {
+          if (g.game.user.isGM) await addFound(item).catch(warn);
+          return;
+        }
         const qty = await askQty(item, event);
         if (qty) await putIn(item, qty).catch(warn);
       } else if (data?.type === "Actor" && g.game.user.isGM) {

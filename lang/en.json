@@ -17,7 +17,7 @@
     "value": "Value (price × quantity)",
     "take": "Take",
     "takeHint": "Take it: it goes to {name}. Shift: all of them.",
-    "dropItem": "drop an item of yours here",
+    "dropItem": "drop an item of yours here (Gamemaster: also from the Items sidebar or a compendium)",
     "coins": "Coins",
     "noActor": "Select your token or set your character to take things.",
     "balance": "Balance",
@@ -53,6 +53,7 @@
     "noCoins": "none",
     "coinsDialog": "Put coins in ({name})…",
     "coinsHave": "has {n}",
-    "coinsPutIn": "Put in"
+    "coinsPutIn": "Put in",
+    "added": "added"
   }
 }

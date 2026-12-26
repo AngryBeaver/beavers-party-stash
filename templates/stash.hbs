@@ -73,7 +73,7 @@
             <h2><i class="fas fa-list"></i>{{localize "beaversPartyStash.log"}}</h2>
             <ol class="bps-log">
                 {{#each log}}
-                    <li><i class="fas {{arrow}}"></i><img src="{{img}}" alt=""><span><b>{{actorName}}</b> {{#if (eq op "in")}}{{localize "beaversPartyStash.putIn"}}{{else}}{{localize "beaversPartyStash.tookOut"}}{{/if}} {{#unless coins}}{{qty}}× {{/unless}}{{name}}</span><small>{{user}} · {{when}}</small></li>
+                    <li><i class="fas {{arrow}}"></i><img src="{{img}}" alt=""><span><b>{{actorName}}</b> {{verb}} {{#unless coins}}{{qty}}× {{/unless}}{{name}}</span><small>{{user}} · {{when}}</small></li>
                 {{else}}
                     <li class="bps-none">{{localize "beaversPartyStash.noLog"}}</li>
                 {{/each}}

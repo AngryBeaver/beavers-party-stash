@@ -23,7 +23,8 @@ export interface LogEntry {
   /** the actor it came from / went to */
   actor: string;
   actorName: string;
-  op: "in" | "out";
+  /** add: the Gamemaster added it from the Items sidebar or a compendium (it counts for no member) */
+  op: "in" | "out" | "add";
   name: string;
   img: string;
   qty: number;

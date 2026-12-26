@@ -1,5 +1,10 @@
 # Beaver's Party Stash
 
+![Latest Release](https://img.shields.io/github/v/release/AngryBeaver/beavers-party-stash)
+![Foundry Core Compatible Version](https://img.shields.io/endpoint?url=https%3A%2F%2Ffoundryshields.com%2Fversion%3Fstyle%3Dflat%26url%3Dhttps%3A%2F%2Fgithub.com%2FAngryBeaver%2Fbeavers-party-stash%2Freleases%2Flatest%2Fdownload%2Fmodule.json)
+![Download Count](https://img.shields.io/github/downloads/AngryBeaver/beavers-party-stash/total?color=green)
+[![Tested in 16 systems](https://img.shields.io/badge/tested%20in-16%20systems-brightgreen)](#compatibility)
+
 One shared stash for the party: items and coins, opened from the **Party Stash** item every member carries. Each
 member carries a share of its weight, and a balance shows who put in and who took out how much.
 
@@ -7,7 +12,7 @@ It is a game mechanic to balance loot and share it out more evenly, not a thing 
 map and no actor in the sidebar. While an item is in the stash it belongs to nobody, so its magic works for no one.
 
 Any game system that [Beaver's System Interface](https://github.com/AngryBeaver/beavers-system-interface) supports
-(2.8.0 or newer).
+(2.8.2 or newer).
 
 ![stash.png](pictures/stash.png)
 
@@ -20,12 +25,21 @@ Any game system that [Beaver's System Interface](https://github.com/AngryBeaver/
   to add it and removes one with ×.
 - **The Party Stash item**: every member has one in its inventory. A click on it opens the stash. Its weight is the
   member's share of the stash's weight, items and coins together.
+
+  In dnd5e it is a container: it shows among the bags at the top of the inventory (here on Perrin, a premade hero of
+  the SRD), and Manage Currency can transfer coins to it. In systems without containers it is an item of the
+  inventory, here in swade, weighing its share:
+
+  ![carrier-dnd5e.png](pictures/carrier-dnd5e.png) ![carrier-swade.png](pictures/carrier-swade.png)
 - **Shares**: each member's percent of the weight, whole numbers that always add up to 100. Set one and the others
   carry the rest in the proportion they had. Players set the share of their own actors.
 
 ## Moving things
 
 - **Into the stash**: drag an item of yours onto the stash window, or onto the Party Stash item in your inventory.
+- **The Gamemaster adds loot**: drag an item from the Items sidebar or a compendium onto the stash window. A copy goes
+  in, the original stays. The log says "Gamemaster added 1× Longsword"; it counts for no member in the balance (loot
+  found, nobody's contribution). From an actor's sheet (a dead bandit's inventory) it is moved, as for the players.
 - **Out of the stash**: drag an item onto a member's avatar, or onto an actor's sheet; or click **Take**: it goes to
   your selected token, else to your character.
 - A stack asks how many (hold Shift for all of them).
@@ -64,6 +78,32 @@ await api.coinsIn(actor, { gp: 5 });  // coins in / out
 await api.coinsOut(actor, { gp: 5 });
 api.data();                           // { members: [{ uuid, share }], coins, log }
 ```
+
+## Compatibility
+
+Tested on 2026-12-26 with Beaver's Party Stash 0.1.0 and Beaver's System Interface 2.8.2, in every system Beaver's
+System Interface supports. In each: the stash is made of the system's actor type, members carry the Party Stash item
+(a click opens the stash, it weighs the share), an item in and out, an item dropped onto the Party Stash item on the
+sheet, coins in and out (the system's coins), the Gamemaster adds an item of the sidebar, the stash's sheet.
+
+| System | Version | Foundry | Stash actor type | Weight | Coins |
+|---|---|---|---|---|---|
+| a5e | 1.5.6 | 14.371 | npc | lb | ✅ |
+| CoC7 | 9.2 | 14.371 | container | – | – |
+| cyberpunk-red-core | v0.93.2 | 13.351 | container | – | ✅ |
+| D35E | 3.1.0 | 14.371 | npc | lb | ✅ |
+| daggerheart | 2.14.1 | 14.371 | character | – | ✅ |
+| dnd4e | 0.9.3 | 14.371 | NPC | lb | ✅ |
+| dnd5e | 6.1.2 | 14.371 | npc | lb | ✅ (Manage Currency) |
+| fallout | 11.17.1 | 14.371 | npc | lb | ✅ |
+| pf1 | 12.1 | 14.371 | npc | lb | ✅ |
+| pf2e | 7.12.2 | 13.351 | loot | bulk | ✅ (coin items) |
+| projectfu | 5.0.1 | 14.371 | stash | – | ✅ |
+| sf2e | 1.7.2 | 14.371 | loot | bulk | ✅ |
+| sfrpg | 14.0.2 | 14.371 | npc2 | bulk | ✅ |
+| swade | 6.0.4 | 14.371 | npc | lb | ✅ |
+| swnr | 2.4.0 | 14.371 | npc | enc | ✅ |
+| wfrp4e | 10.2.1 | 14.371 | vehicle | enc | ✅ (coin items) |
 
 ## License
 

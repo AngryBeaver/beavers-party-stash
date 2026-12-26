@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.1.0
+- Needs Beaver's System Interface 2.8.2 or newer. Tested in 16 systems (README, Compatibility).
 - One shared stash for the party: a hidden actor of the system's own type (Beaver's System Interface names it per
   system; the world setting *Stash actor type* overrides it). The Gamemaster's client makes it once; the players own
   it, it is hidden from the Actors sidebar.
@@ -19,6 +20,8 @@
 - Coins in: in pf2e and wfrp4e drag the coin items onto the stash; in dnd5e the Party Stash item is a container, so
   **Manage Currency → Transfer** lists it (the coins that arrive go into the stash); in the other systems the button
   **Put coins in…** under the items asks how many of each. The header shows what is in the stash.
+- The Gamemaster drops an item of the Items sidebar or a compendium onto the stash: a copy goes in ("Gamemaster
+  added"), counted for no member.
 - An item dropped onto the Party Stash item in an actor's inventory goes into the stash, in every system (in dnd5e
   also an item put into the container).
 - The balance: per member what it put in and took out (items by their value then, coins), and a log of every move.

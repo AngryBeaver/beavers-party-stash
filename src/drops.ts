@@ -21,12 +21,13 @@ function sheetDocument(el: HTMLElement): any {
   return app?.document ?? app?.actor ?? app?.object;
 }
 
-/** the item of the row under the pointer: data-item-id, data-document-id, data-entry-id or data-uuid */
+/** the item of the row under the pointer: data-item-id, data-document-id, data-entry-id, data-uuid or data-item-uuid */
 function rowItem(target: HTMLElement): any {
-  const row = target.closest<HTMLElement>("[data-item-id], [data-document-id], [data-entry-id], [data-uuid]");
+  const row = target.closest<HTMLElement>("[data-item-id], [data-document-id], [data-entry-id], [data-uuid], [data-item-uuid]");
   if (!row) return undefined;
-  if (row.dataset.uuid) {
-    const doc = g.fromUuidSync(row.dataset.uuid);
+  const uuid = row.dataset.uuid ?? row.dataset.itemUuid;
+  if (uuid) {
+    const doc = g.fromUuidSync(uuid);
     if (doc?.documentName === "Item") return doc;
   }
   const id = row.dataset.itemId ?? row.dataset.documentId ?? row.dataset.entryId;

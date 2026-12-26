@@ -30,7 +30,7 @@
         "type": "module",
         "manifest": "https://github.com/AngryBeaver/beavers-system-interface/releases/latest/download/module.json",
         "compatibility": {
-          "minimum": "2.8.0"
+          "minimum": "2.8.2"
         }
       }
     ]

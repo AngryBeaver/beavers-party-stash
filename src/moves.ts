@@ -40,8 +40,10 @@ function componentOf(item: any, qty: number): any {
   // out of the container it was in (dnd5e system.container): it lands loose
   const raw = component.jsonData;
   const data = typeof raw === "string" ? JSON.parse(raw) : raw ? foundry.utils.deepClone(raw) : undefined;
-  if (data?.system?.container) {
-    data.system.container = null;
+  if (data) {
+    // the quantity moved, also in the item's data (some systems create it from the data as it is: pf1)
+    foundry.utils.setProperty(data, bsi().itemQuantityAttribute, qty);
+    if (data.system?.container) data.system.container = null;
     component.jsonData = typeof raw === "string" ? JSON.stringify(data) : data;
   }
   return component;
@@ -157,6 +159,20 @@ export async function putIn(item: any, qty = qtyOf(item)) {
   const entry = entryOf(item, qty, actor, "in");
   await removeQty(item, qty);
   await addLog([entry]);
+}
+
+/**
+ * the Gamemaster adds an item of the Items sidebar or a compendium: a copy goes into the stash, the original stays.
+ * The log says who added it; it counts for no member (loot found, nobody's contribution).
+ */
+export async function addFound(item: any, qty = qtyOf(item)) {
+  const stash = stashActor();
+  if (!stash || item?.parent || !g.game.user.isGM || isCarrier(item)) return;
+  qty = Math.max(1, Math.floor(qty) || 1);
+  const currency = currencyOf(item);
+  if (currency) await addToStash({ [currency.id]: qty });
+  else await bsi().actorComponentListAdd(stash, [componentOf(item, qty)]);
+  await addLog([{ actor: "", actorName: g.game.user.name, op: "add", name: item.name, img: item.img, qty, value: valueOf(item, qty) }]);
 }
 
 /** an item of the stash to an actor (coins become the system's coins); another's actor through the Gamemaster */
