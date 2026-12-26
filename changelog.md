@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0
+## 1.0.0
 - Needs Beaver's System Interface 2.8.2 or newer. Tested in 16 systems (README, Compatibility).
 - One shared stash for the party: a hidden actor of the system's own type (Beaver's System Interface names it per
   system; the world setting *Stash actor type* overrides it). The Gamemaster's client makes it once; the players own
