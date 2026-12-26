@@ -2,7 +2,8 @@
 // setting can override it). The players own it, so they move items in and out themselves; it is hidden from the
 // Actors sidebar. Its data lives in its flags:
 //   members: [{ uuid, share }]   the party's actors and the share (%) of the stash's weight each carries, summing to 100
-//   coins:   { [currency id]: n }  the stash's coins (kept here in every system: many stash types hold no currency)
+// Its coins are items too, one per currency (flags.beavers-party-stash.currency): the system's own coin item where it
+// has one (pf2e, wfrp4e), else a loot item. They turn into what the system uses when they leave the stash.
 //   log:     [LogEntry]            every move in and out: who, what, how many, its value then
 
 export const NS = "beavers-party-stash";
@@ -71,9 +72,51 @@ export function dataOf(stash: any = stashActor()): StashData {
   const f = stash?.flags?.[NS] ?? {};
   return {
     members: foundry.utils.deepClone(f.members ?? []),
-    coins: foundry.utils.deepClone(f.coins ?? {}),
+    coins: coinsOf(stash),
     log: foundry.utils.deepClone(f.log ?? []),
   };
+}
+
+/* ---------- coins: items of the stash ---------- */
+
+export const COIN_IMG = "icons/commodities/currency/coins-assorted-mix-copper-silver-gold.webp";
+
+/** the currency id of a coin item of the stash, else undefined */
+export function coinIdOf(item: any): string | undefined {
+  return item?.flags?.[NS]?.currency || undefined;
+}
+
+export function currencyById(id: string): any {
+  return (bsi().configCurrencies ?? []).find((c: any) => c.id === id);
+}
+
+/** the coin item of a currency in the stash */
+export function coinItem(stash: any, id: string): any {
+  return stash?.items?.find((i: any) => coinIdOf(i) === id);
+}
+
+/** the stash's coins, counted from its coin items */
+export function coinsOf(stash: any = stashActor()): Record<string, number> {
+  const coins: Record<string, number> = {};
+  for (const item of stash?.items ?? []) {
+    const id = coinIdOf(item);
+    if (id) coins[id] = (coins[id] ?? 0) + qtyOf(item);
+  }
+  return coins;
+}
+
+/** what qty of an item of the stash weighs: coins by the system's coin rule, unless the system's coin item weighs */
+export function weightOf(item: any, qty = qtyOf(item)): number {
+  if (!hasWeight()) return 0;
+  const id = coinIdOf(item);
+  if (id && !currencyById(id)?.uuid) return bsi().currenciesWeight({ [id]: qty });
+  return bsi().itemWeightGet(item) * qty;
+}
+
+/** what qty of an item is worth, in the lowest currency */
+export function valueOf(item: any, qty = qtyOf(item)): number {
+  const id = coinIdOf(item);
+  return id ? bsi().currenciesToLowestValue({ [id]: qty }) : priceOf(item) * qty;
 }
 
 /** the type the stash is created with: the setting, else Beaver's System Interface */
@@ -99,7 +142,7 @@ export async function ensureStash(): Promise<any> {
       img: "icons/containers/chest/chest-reinforced-steel-brown.webp",
       ownership: { default: g.CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER },
       flags: {
-        [NS]: { stash: true, members: defaultMembers(), coins: {}, log: [] },
+        [NS]: { stash: true, members: defaultMembers(), log: [] },
         core: { sheetClass: `${NS}.StashSheet` },
       },
     });
@@ -180,11 +223,10 @@ export function hasWeight(): boolean {
   return !!bsi().configWeightUnit;
 }
 
-/** the weight of the stash: every item (per unit × quantity) and the coins */
+/** the weight of the stash: every item (per unit × quantity), coins included */
 export function stashWeight(stash: any = stashActor()): number {
   if (!stash || !hasWeight()) return 0;
-  const items = stash.items.reduce((s: number, i: any) => s + bsi().itemWeightGet(i) * qtyOf(i), 0);
-  return items + bsi().currenciesWeight(dataOf(stash).coins);
+  return stash.items.reduce((s: number, i: any) => s + weightOf(i), 0);
 }
 
 export function round(n: number): number {

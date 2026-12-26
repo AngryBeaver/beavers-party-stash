@@ -12,8 +12,13 @@
 - Into the stash: drop an item of yours onto the stash. Out: drag an item onto a member's avatar or onto an actor's
   sheet, or **Take** it for your selected token / your character. More than one: it asks how many (Shift: all).
   Giving to an actor you do not own goes through the Gamemaster (one must be online).
-- Coins: the stash keeps its own coins in every system, shown in its header and in the Coins row (how many of each
-  are in the stash). Type an amount: the buttons say what they do ("Anna puts in 3 Gold"). Coins move as they are,
-  never exchanged; to your actor they come the way the system keeps coins (its currency, or coin items). A coin item
-  dropped into the stash (pf2e, wfrp4e) becomes the stash's coins.
+- Coins are items in the stash, one per currency (the system's own coin item in pf2e and wfrp4e, else a loot item),
+  listed first: take them like any item (drag onto an avatar or a sheet, or Take). Leaving the stash they become what
+  the system uses (its currency, or its coin items); a coin item of the stash never lands on an actor as an item (a
+  drop of another module, a drag by hand: the actor gets the coins). Coins move as they are, never exchanged.
+- Coins in: in pf2e and wfrp4e drag the coin items onto the stash; in dnd5e the Party Stash item is a container, so
+  **Manage Currency → Transfer** lists it (the coins that arrive go into the stash); in the other systems the button
+  **Put coins in…** under the items asks how many of each. The header shows what is in the stash.
+- An item dropped onto the Party Stash item in an actor's inventory goes into the stash, in every system (in dnd5e
+  also an item put into the container).
 - The balance: per member what it put in and took out (items by their value then, coins), and a log of every move.

@@ -2,8 +2,8 @@
 // Drop an item of yours onto it: into the stash. Drag an item of the stash onto an avatar (or an actor's sheet): to
 // that actor. The Gamemaster drops an actor onto the party to add it.
 
-import { NS, bsi, dataOf, g, hasWeight, i18n, normalize, priceOf, valueText, qtyOf, round, stashWeight, withShare, type Member } from "./stash.ts";
-import { coinsIn, coinsOut, putIn, takeOut } from "./moves.ts";
+import { NS, bsi, coinIdOf, dataOf, g, hasWeight, i18n, normalize, valueOf, valueText, weightOf, qtyOf, round, stashWeight, withShare, type Member } from "./stash.ts";
+import { coinsIn, putIn, takeOut } from "./moves.ts";
 
 const TEMPLATE = `modules/${NS}/templates/stash.hbs`;
 
@@ -22,6 +22,25 @@ async function askQty(item: any, event?: DragEvent): Promise<number | undefined>
   }).catch(() => undefined);
   if (!value) return undefined;
   return Math.min(max, Math.max(1, Math.floor(value)));
+}
+
+/** the coins to put in: each currency with what the actor has */
+async function askCoins(actor: any): Promise<Record<string, number> | undefined> {
+  const have = bsi().actorCurrenciesGet(actor) ?? {};
+  const rows = (bsi().configCurrencies ?? []).map((c: any) =>
+    `<label class="bps-coin-ask"><span>${c.label}</span><small>${i18n("coinsHave", { n: Number(have[c.id]) || 0 })}</small>
+      <input type="number" name="${c.id}" min="0" max="${Number(have[c.id]) || 0}" step="1" value="0"></label>`).join("");
+  const { DialogV2 } = g.foundry.applications.api;
+  return DialogV2.prompt({
+    window: { title: i18n("coinsDialog", { name: actor.name }) },
+    content: `<div class="bps-coins-ask">${rows}</div>`,
+    ok: {
+      label: i18n("coinsPutIn"),
+      callback: (_e: any, button: any) => Object.fromEntries((bsi().configCurrencies ?? [])
+        .map((c: any) => [c.id, Math.floor(Number(button.form.elements[c.id]?.value) || 0)])),
+    },
+    rejectClose: false,
+  }).catch(() => undefined);
 }
 
 /** the actor the user acts for: the selected token's, else the character, if it is a member */
@@ -79,10 +98,13 @@ export function stashSheetClass() {
           name: item.name,
           img: item.img,
           qty: qtyOf(item),
-          weight: hasWeight() ? round(bsi().itemWeightGet(item) * qtyOf(item)) : undefined,
-          value: valueText(priceOf(item) * qtyOf(item)),
+          weight: hasWeight() ? round(weightOf(item)) : undefined,
+          // a coin row is its own value
+          value: coinIdOf(item) ? "" : valueText(valueOf(item)),
+          coin: !!coinIdOf(item),
         }))
-        .sort((a: any, b: any) => a.name.localeCompare(b.name));
+        // coins first, then the items, by name
+        .sort((a: any, b: any) => Number(b.coin) - Number(a.coin) || a.name.localeCompare(b.name));
       const coins = currencies.map((c: any) => ({ id: c.id, label: c.label, img: c.component?.img, have: data.coins[c.id] ?? 0 }));
       // each coin as it is, not exchanged
       const coinsTotal = coins.filter((c: any) => c.have > 0).map((c: any) => `${c.have} ${c.label}`).join(", ") || i18n("noCoins");
@@ -122,6 +144,8 @@ export function stashSheetClass() {
         items,
         coins,
         coinsTotal,
+        // put coins in with a dialog: not where coins are items (drag them) or in dnd5e (Manage Currency)
+        coinDialog: g.game.system.id !== "dnd5e" && !currencies.some((c: any) => c.uuid) && currencies.length > 0,
         balance,
         log,
       };
@@ -190,32 +214,12 @@ export function stashSheetClass() {
         });
       });
 
-      // coins in / out for my actor
-      const coinsOf = () => {
-        const out: Record<string, number> = {};
-        html.querySelectorAll<HTMLInputElement>(".bps-coin input").forEach((i) => (out[i.dataset.id!] = Number(i.value) || 0));
-        return out;
-      };
-      // the buttons say what they move: "Anna puts in 5 Gold"; nothing typed: disabled
-      const actions = html.querySelector<HTMLElement>(".bps-coin-actions");
-      const label = () => {
-        if (!actions) return;
-        const amount = Array.from(html.querySelectorAll<HTMLInputElement>(".bps-coin input"))
-          .filter((i) => Number(i.value) > 0).map((i) => `${Math.floor(Number(i.value))} ${i.dataset.label}`).join(", ");
-        for (const [op, key] of [["in", "coinsIn"], ["out", "coinsOut"]]) {
-          const button = actions.querySelector<HTMLButtonElement>(`[data-coins=${op}]`)!;
-          button.disabled = !amount;
-          button.querySelector("span")!.textContent = i18n(key, { name: actions.dataset.name, amount: amount || "…" });
-        }
-      };
-      html.querySelectorAll<HTMLInputElement>(".bps-coin input").forEach((i) => i.addEventListener("input", label));
-      html.querySelector("[data-coins=in]")?.addEventListener("click", async () => {
+      // coins in, for systems without coin items or a currency dialog: asked for my actor
+      html.querySelector("[data-coins-dialog]")?.addEventListener("click", async () => {
         const actor = myMember(dataOf(stash).members);
-        if (actor) await coinsIn(actor, coinsOf()).catch(warn);
-      });
-      html.querySelector("[data-coins=out]")?.addEventListener("click", async () => {
-        const actor = myMember(dataOf(stash).members);
-        if (actor) await coinsOut(actor, coinsOf()).catch(warn);
+        if (!actor) return;
+        const coins = await askCoins(actor);
+        if (coins) await coinsIn(actor, coins).catch(warn);
       });
     }
 

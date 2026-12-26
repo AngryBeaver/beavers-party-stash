@@ -25,17 +25,23 @@ Any game system that [Beaver's System Interface](https://github.com/AngryBeaver/
 
 ## Moving things
 
-- **Into the stash**: drag an item of yours onto the stash window.
+- **Into the stash**: drag an item of yours onto the stash window, or onto the Party Stash item in your inventory.
 - **Out of the stash**: drag an item onto a member's avatar, or onto an actor's sheet; or click **Take**: it goes to
   your selected token, else to your character.
 - A stack asks how many (hold Shift for all of them).
 - Anyone may take anything, no approval needed: everything is in the log. Giving to an actor you do not own goes
   through the Gamemaster's client: a Gamemaster must be online.
-- **Coins**: the header and the Coins row show what is in the stash. Type an amount and the buttons say what they
-  do: **Anna puts in 3 Gold** / **Anna takes out 3 Gold**. The stash keeps its own coins in every system (many
-  systems' stash types hold none); they move as they are, never exchanged, and come to your actor the way the system
-  keeps coins (its currency, or coin items). A coin item dropped into the stash (pf2e, wfrp4e) becomes the stash's
-  coins. They count in its weight where the system weighs coins.
+- **Coins** are items in the stash, one per currency, listed first: the system's own coin item where it has one
+  (pf2e, wfrp4e), else a loot item named after the currency. Take them like any item. When they leave the stash they
+  become what the system uses: dnd5e's currency, pf2e's coin items. A coin item of the stash never lands on an actor as
+  an item, even dropped by another module: the actor gets the coins. Coins move as they are, never exchanged.
+- **Putting coins in**:
+  - pf2e, wfrp4e (coins are items): drag them onto the stash or onto the Party Stash item.
+  - dnd5e: **Manage Currency → Transfer** on your sheet lists **Party Stash** (it is a container): enter the amounts,
+    tick it, *Transfer selected*.
+  - the other systems: **Put coins in…** under the stash's items asks how many of each.
+
+  Coins count in the stash's weight where the system weighs coins.
 
 ## The balance
 

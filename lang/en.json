@@ -3,7 +3,7 @@
     "title": "Party Stash",
     "stashName": "Party Stash",
     "carrierName": "Party Stash",
-    "itemCount": "{count} items",
+    "itemCount": "Items: {count}",
     "weightTotal": "weighs",
     "party": "Party",
     "partyHint": "the share of the stash's weight each one carries",
@@ -19,9 +19,7 @@
     "takeHint": "Take it: it goes to {name}. Shift: all of them.",
     "dropItem": "drop an item of yours here",
     "coins": "Coins",
-    "coinsIn": "{name} puts in {amount}",
-    "coinsOut": "{name} takes out {amount}",
-    "noActor": "Select your token or set your character to move coins.",
+    "noActor": "Select your token or set your character to take things.",
     "balance": "Balance",
     "balanceHint": "what each one put in and took out, by value then",
     "itemsIn": "Items in",
@@ -52,9 +50,9 @@
       }
     },
     "inStash": "In the stash",
-    "inStashShort": "stash",
-    "amount": "amount",
     "noCoins": "none",
-    "coinsHint": "Type an amount, then put it in or take it out."
+    "coinsDialog": "Put coins in ({name})…",
+    "coinsHave": "has {n}",
+    "coinsPutIn": "Put in"
   }
 }

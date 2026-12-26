@@ -1,9 +1,14 @@
 // Moving items and coins in and out of the stash. Anyone may take anything, no approval: every move is logged.
 // The players own the stash, so they move their own actor's things themselves. Giving to an actor the user does not
 // own (dragging onto another member's avatar) is done by the active Gamemaster over the module socket.
+//
+// Coins are items in the stash (one per currency, stash.ts). Into the stash an actor's coins become that item (its
+// currency, or a coin item of the system); out of it the item becomes what the system uses again.
 
 import { isCarrier } from "./carrier.ts";
-import { NS, bsi, dataOf, g, i18n, priceOf, qtyOf, stashActor, type LogEntry } from "./stash.ts";
+import {
+  COIN_IMG, NS, bsi, coinIdOf, coinItem, currencyById, dataOf, g, hasWeight, i18n, qtyOf, stashActor, valueOf, type LogEntry,
+} from "./stash.ts";
 
 const SOCKET = `module.${NS}`;
 const TIMEOUT = 10000;
@@ -32,16 +37,104 @@ async function removeQty(item: any, qty: number) {
 function componentOf(item: any, qty: number): any {
   const component = bsi().componentFromEntity(item, true);
   component.quantity = qty;
+  // out of the container it was in (dnd5e system.container): it lands loose
+  const raw = component.jsonData;
+  const data = typeof raw === "string" ? JSON.parse(raw) : raw ? foundry.utils.deepClone(raw) : undefined;
+  if (data?.system?.container) {
+    data.system.container = null;
+    component.jsonData = typeof raw === "string" ? JSON.stringify(data) : data;
+  }
   return component;
 }
 
 function entryOf(item: any, qty: number, actor: any, op: "in" | "out") {
-  return { actor: actor.uuid, actorName: actor.name, op, name: item.name, img: item.img, qty, value: priceOf(item) * qty };
+  return { actor: actor.uuid, actorName: actor.name, op, name: item.name, img: item.img, qty, value: valueOf(item, qty) };
+}
+
+/* ---------- coins ---------- */
+
+const negative = (c: Record<string, number>) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, -v]));
+const clean = (c: Record<string, number>): Record<string, number> =>
+  Object.fromEntries(Object.entries(c).map(([k, v]) => [k, Math.max(0, Math.floor(Number(v) || 0))]).filter(([, v]) => (v as number) > 0));
+
+/** coins added to an actor as they are: no exchange into other coins (Beaver's System Interface exchanges by default) */
+export async function addCoins(actor: any, coins: Record<string, number>) {
+  await bsi().actorCurrenciesAdd(actor, coins, false);
+}
+
+/** whether the actor has each of these coins (no exchange) */
+function hasCoins(actor: any, coins: Record<string, number>): boolean {
+  const have = bsi().actorCurrenciesGet(actor) ?? {};
+  return Object.entries(coins).every(([k, v]) => (Number(have[k]) || 0) >= v);
+}
+
+function coinsEntry(actor: any, coins: Record<string, number>, op: "in" | "out") {
+  const label = Object.entries(coins).map(([k, v]) => `${v} ${currencyById(k)?.label ?? k}`).join(", ");
+  return { actor: actor.uuid, actorName: actor.name, op, name: label, img: COIN_IMG,
+    qty: 1, value: bsi().currenciesToLowestValue(coins), coins: true, amounts: coins };
+}
+
+/** a coin item for the stash: the system's own (pf2e, wfrp4e …) or a loot item named after the currency */
+async function coinItemData(id: string, qty: number): Promise<any> {
+  const currency = currencyById(id);
+  let data: any = currency?.uuid ? (await g.fromUuid(currency.uuid).catch(() => undefined))?.toObject() : undefined;
+  if (!data) {
+    data = { name: currency?.label ?? id, type: bsi().configLootItemType, img: currency?.component?.img || COIN_IMG };
+    // it weighs nothing itself: the stash weighs coins by the system's rule (stash.ts weightOf)
+    if (hasWeight()) data = foundry.utils.mergeObject(data, foundry.utils.expandObject(bsi().itemWeightUpdate(0)));
+  }
+  delete data._id;
+  foundry.utils.setProperty(data, bsi().itemQuantityAttribute, qty);
+  foundry.utils.setProperty(data, `flags.${NS}.currency`, id);
+  return data;
+}
+
+/** coins onto the stash's coin items */
+async function addToStash(coins: Record<string, number>) {
+  const stash = stashActor();
+  for (const [id, n] of Object.entries(coins)) {
+    const item = coinItem(stash, id);
+    if (item) await item.update({ [bsi().itemQuantityAttribute]: qtyOf(item) + n });
+    else await stash.createEmbeddedDocuments("Item", [await coinItemData(id, n)]);
+  }
+}
+
+/** coins of an actor into the stash: they become its coin items */
+export async function coinsIn(actor: any, coins: Record<string, number>) {
+  coins = clean(coins);
+  if (!Object.keys(coins).length) return;
+  if (!canWrite(actor)) throw new Error(i18n("errors.notYours", { name: actor.name }));
+  if (!hasCoins(actor, coins)) throw new Error(i18n("errors.notEnoughCoins", { name: actor.name }));
+  await addCoins(actor, negative(coins));
+  await addToStash(coins);
+  await addLog([coinsEntry(actor, coins, "in")]);
+}
+
+/** coins that arrived in the Party Stash item (dnd5e: Manage Currency, transfer to a container) go into the stash */
+export async function carrierCoinsIn(carrier: any) {
+  const currency = carrier?.system?.currency ?? {};
+  const coins = clean(currency);
+  const actor = carrier?.parent;
+  if (!actor || !Object.keys(coins).length) return;
+  await carrier.update({ "system.currency": Object.fromEntries(Object.keys(currency).map((k) => [k, 0])) });
+  await addToStash(coins);
+  await addLog([coinsEntry(actor, coins, "in")]);
+}
+
+/** coins of the stash to an actor (API): taken from its coin items */
+export async function coinsOut(actor: any, coins: Record<string, number>) {
+  coins = clean(coins);
+  const stash = stashActor();
+  for (const [id, n] of Object.entries(coins)) {
+    const item = coinItem(stash, id);
+    if (!item || qtyOf(item) < n) throw new Error(i18n("errors.notEnoughInStash"));
+  }
+  for (const [id, n] of Object.entries(coins)) await takeOut(coinItem(stash, id), actor, n);
 }
 
 /* ---------- items ---------- */
 
-/** the currency a coin item is (pf2e, wfrp4e … keep coins as items), else undefined */
+/** the currency a coin item of an actor is (pf2e, wfrp4e … keep coins as items), else undefined */
 function currencyOf(item: any): any {
   const currencies: any[] = bsi().configCurrencies ?? [];
   if (!currencies.some((c) => c.component)) return undefined;
@@ -66,75 +159,33 @@ export async function putIn(item: any, qty = qtyOf(item)) {
   await addLog([entry]);
 }
 
-/** an item of the stash to an actor; another's actor through the Gamemaster */
+/** an item of the stash to an actor (coins become the system's coins); another's actor through the Gamemaster */
 export async function takeOut(item: any, actor: any, qty = qtyOf(item)) {
   const stash = stashActor();
   if (!stash || item?.parent !== stash || !actor || actor === stash) return;
   qty = Math.min(qty, qtyOf(item));
   if (qty <= 0) return;
   if (!canWrite(actor)) return ask({ type: "takeOut", item: item.uuid, actor: actor.uuid, qty });
-  await bsi().actorComponentListAdd(actor, [componentOf(item, qty)]);
-  const entry = entryOf(item, qty, actor, "out");
-  await removeQty(item, qty);
-  await addLog([entry]);
+  await moveOut(item, actor, qty);
 }
 
-/* ---------- coins ---------- */
-
-const negative = (c: Record<string, number>) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, -v]));
-const clean = (c: Record<string, number>): Record<string, number> =>
-  Object.fromEntries(Object.entries(c).map(([k, v]) => [k, Math.max(0, Math.floor(Number(v) || 0))]).filter(([, v]) => (v as number) > 0));
-
-/** coins added to an actor as they are: no exchange into other coins (Beaver's System Interface exchanges by default) */
-async function addCoins(actor: any, coins: Record<string, number>) {
-  await bsi().actorCurrenciesAdd(actor, coins, false);
-}
-
-/** whether the actor has each of these coins (no exchange) */
-function hasCoins(actor: any, coins: Record<string, number>): boolean {
-  const have = bsi().actorCurrenciesGet(actor) ?? {};
-  return Object.entries(coins).every(([k, v]) => (Number(have[k]) || 0) >= v);
-}
-
-function coinsEntry(actor: any, coins: Record<string, number>, op: "in" | "out") {
-  const label = Object.entries(coins).map(([k, v]) => `${v} ${bsi().configCurrencies.find((c: any) => c.id === k)?.label ?? k}`).join(", ");
-  return { actor: actor.uuid, actorName: actor.name, op, name: label, img: "icons/commodities/currency/coins-assorted-mix-copper-silver-gold.webp",
-    qty: 1, value: bsi().currenciesToLowestValue(coins), coins: true, amounts: coins };
-}
-
-/** coins of an actor into the stash */
-export async function coinsIn(actor: any, coins: Record<string, number>) {
-  coins = clean(coins);
-  if (!Object.keys(coins).length) return;
-  if (!canWrite(actor)) throw new Error(i18n("errors.notYours", { name: actor.name }));
-  if (!hasCoins(actor, coins)) throw new Error(i18n("errors.notEnoughCoins", { name: actor.name }));
-  const stash = stashActor();
-  await addCoins(actor, negative(coins));
-  const have = dataOf(stash).coins;
-  for (const [k, v] of Object.entries(coins)) have[k] = (have[k] ?? 0) + v;
-  await stash.update({ [`flags.${NS}.coins`]: have });
-  await addLog([coinsEntry(actor, coins, "in")]);
-}
-
-/** coins of the stash to an actor; another's actor through the Gamemaster */
-export async function coinsOut(actor: any, coins: Record<string, number>) {
-  coins = clean(coins);
-  if (!Object.keys(coins).length) return;
-  const stash = stashActor();
-  const have = dataOf(stash).coins;
-  for (const [k, v] of Object.entries(coins)) {
-    if ((have[k] ?? 0) < v) throw new Error(i18n("errors.notEnoughInStash"));
+async function moveOut(item: any, actor: any, qty: number, user?: string) {
+  const id = coinIdOf(item);
+  let entry;
+  if (id) {
+    await addCoins(actor, { [id]: qty });
+    entry = coinsEntry(actor, { [id]: qty }, "out");
+  } else {
+    await bsi().actorComponentListAdd(actor, [componentOf(item, qty)]);
+    entry = entryOf(item, qty, actor, "out");
   }
-  if (!canWrite(actor)) return ask({ type: "coinsOut", actor: actor.uuid, coins });
-  for (const [k, v] of Object.entries(coins)) have[k] -= v;
-  await stash.update({ [`flags.${NS}.coins`]: have });
-  await addCoins(actor, coins);
-  await addLog([coinsEntry(actor, coins, "out")]);
+  await removeQty(item, qty);
+  await addLog([entry], user);
 }
 
 /* ---------- the Gamemaster does what the user may not ---------- */
 
-type Request = { type: "takeOut"; item: string; actor: string; qty: number } | { type: "coinsOut"; actor: string; coins: Record<string, number> };
+type Request = { type: "takeOut"; item: string; actor: string; qty: number };
 
 const pending = new Map<string, { resolve: () => void; reject: (e: Error) => void; timer: any }>();
 
@@ -154,30 +205,12 @@ function ask(request: Request): Promise<void> {
 async function carryOut(request: Request, user: string) {
   const actor = g.fromUuidSync(request.actor);
   if (!actor) throw new Error("actor not found");
+  const item = g.fromUuidSync(request.item);
+  if (!item || item.parent !== stashActor()) throw new Error(i18n("errors.gone"));
+  const qty = Math.min(Number(request.qty) || 0, qtyOf(item));
+  if (qty <= 0) return;
   // the log names the user who asked
-  const name = g.game.users.get(user)?.name ?? "";
-  if (request.type === "takeOut") {
-    const item = g.fromUuidSync(request.item);
-    const stash = stashActor();
-    if (!item || item.parent !== stash) throw new Error(i18n("errors.gone"));
-    const qty = Math.min(Number(request.qty) || 0, qtyOf(item));
-    if (qty <= 0) return;
-    await bsi().actorComponentListAdd(actor, [componentOf(item, qty)]);
-    const entry = entryOf(item, qty, actor, "out");
-    await removeQty(item, qty);
-    await addLog([entry], name);
-  } else {
-    const coins = clean(request.coins ?? {});
-    const stash = stashActor();
-    const have = dataOf(stash).coins;
-    for (const [k, v] of Object.entries(coins)) {
-      if ((have[k] ?? 0) < v) throw new Error(i18n("errors.notEnoughInStash"));
-      have[k] -= v;
-    }
-    await stash.update({ [`flags.${NS}.coins`]: have });
-    await addCoins(actor, coins);
-    await addLog([coinsEntry(actor, coins, "out")], name);
-  }
+  await moveOut(item, actor, qty, g.game.users.get(user)?.name ?? "");
 }
 
 export function initSocket() {
@@ -195,7 +228,7 @@ export function initSocket() {
     if (message?.type !== "ask" || !g.game.users.activeGM?.isSelf) return;
     let error: string | undefined;
     try {
-      if (!["takeOut", "coinsOut"].includes(message.request?.type)) throw new Error("invalid request");
+      if (message.request?.type !== "takeOut") throw new Error("invalid request");
       await carryOut(message.request, message.user);
     } catch (e) {
       error = (e as any)?.message ?? String(e);

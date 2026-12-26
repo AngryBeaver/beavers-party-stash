@@ -5,6 +5,14 @@ import { NS, bsi, dataOf, g, hasWeight, i18n, isStash, round, stashActor, stashW
 
 export const IMG = "icons/containers/bags/pack-leather-brown.webp";
 
+/**
+ * the type of the Party Stash item: in dnd5e a container, so Manage Currency lists it as a transfer target (the coins
+ * that arrive in it go into the stash); elsewhere the loot type
+ */
+export function carrierType(): string {
+  return g.game.system.id === "dnd5e" && g.CONFIG.Item.dataModels?.container ? "container" : bsi().configLootItemType;
+}
+
 export function isCarrier(item: any): boolean {
   return !!item?.getFlag?.(NS, "carrier");
 }
@@ -35,7 +43,13 @@ export async function syncCarriers() {
   const memberIds = new Set(members.map((m) => m.uuid));
   for (const actor of g.game.actors) {
     if (isStash(actor)) continue;
-    const items = actor.items.filter(isCarrier);
+    let items = actor.items.filter(isCarrier);
+    // of another type (made before it was a container): made again
+    const wrong = items.filter((i: any) => i.type !== carrierType());
+    if (wrong.length) {
+      await actor.deleteEmbeddedDocuments("Item", wrong.map((i: any) => i.id));
+      items = items.filter((i: any) => !wrong.includes(i));
+    }
     if (!memberIds.has(actor.uuid)) {
       if (items.length) await actor.deleteEmbeddedDocuments("Item", items.map((i: any) => i.id));
       continue;
@@ -45,7 +59,7 @@ export async function syncCarriers() {
     if (items.length === 0) {
       await actor.createEmbeddedDocuments("Item", [foundry.utils.mergeObject({
         name: i18n("carrierName"),
-        type: bsi().configLootItemType,
+        type: carrierType(),
         img: IMG,
         flags: { [NS]: { carrier: true }, core: { sheetClass: `${NS}.CarrierSheet` } },
       }, foundry.utils.expandObject(update))]);

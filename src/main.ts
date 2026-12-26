@@ -8,10 +8,11 @@
 //   coinsIn(actor, coins) / coinsOut(actor, coins)   coins ({ gp: 5 }) in and out
 //   data()                        { members, coins, log }
 
-import { NS, dataOf, ensureStash, g, isStash, registerSettings, stashActor } from "./stash.ts";
+import { NS, coinIdOf, dataOf, ensureStash, g, isStash, qtyOf, registerSettings, stashActor } from "./stash.ts";
 import { carrierSheetClass, isCarrier, syncCarriers, syncSoon } from "./carrier.ts";
 import { stashSheetClass } from "./sheet.ts";
-import { coinsIn, coinsOut, initSocket, putIn, takeOut } from "./moves.ts";
+import { initDrops } from "./drops.ts";
+import { addCoins, coinsIn, coinsOut, initSocket, putIn, takeOut } from "./moves.ts";
 
 Hooks.once("init", () => {
   registerSettings();
@@ -29,6 +30,7 @@ Hooks.once("setup", () => {
 
 Hooks.once("ready", async () => {
   initSocket();
+  initDrops();
   if (!g.game.users.activeGM?.isSelf) return;
   try {
     await ensureStash();
@@ -67,3 +69,13 @@ Hooks.on("dropActorSheetData", (actor: any, _sheet: any, data: any) => {
 
 // the Party Stash item is the stash's: never dropped into it, never moved between actors by hand
 Hooks.on("preCreateItem", (item: any) => (isCarrier(item) && isStash(item.parent) ? false : undefined));
+
+// a coin item of the stash never lands on an actor as an item (another module's drop, a drag by hand): the actor
+// gets the coins the system's way instead (preCreateItem runs on the client that creates it)
+Hooks.on("preCreateItem", (item: any) => {
+  const id = coinIdOf(item);
+  const actor = item.parent;
+  if (!id || !actor || actor.documentName !== "Actor" || isStash(actor)) return;
+  addCoins(actor, { [id]: qtyOf(item) }).catch((e) => g.ui.notifications?.warn(e?.message ?? String(e)));
+  return false;
+});

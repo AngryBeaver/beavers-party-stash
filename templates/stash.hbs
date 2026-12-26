@@ -36,7 +36,7 @@
             <h2><i class="fas fa-sack"></i>{{localize "beaversPartyStash.items"}}<span class="hint">{{localize "beaversPartyStash.itemsHint"}}</span></h2>
             <div class="bps-items">
                 {{#each items}}
-                    <div class="bps-item" draggable="true" data-uuid="{{uuid}}">
+                    <div class="bps-item {{#if coin}}coin{{/if}}" draggable="true" data-uuid="{{uuid}}">
                         <img src="{{img}}" alt="">
                         <span class="n">{{name}}</span>
                         <span class="q">×{{qty}}</span>
@@ -46,32 +46,13 @@
                     </div>
                 {{/each}}
                 <div class="bps-drop">{{localize "beaversPartyStash.dropItem"}}</div>
+                {{#if coinDialog}}
+                    {{!-- systems that keep coins in fields, without coin items or a currency dialog of their own --}}
+                    {{#if me}}<button type="button" class="bps-coins-in" data-coins-dialog><i class="fas fa-coins"></i>{{localize "beaversPartyStash.coinsDialog" name=me.name}}</button>{{/if}}
+                {{/if}}
             </div>
         </section>
 
-        <section class="bps-sec">
-            <h2><i class="fas fa-coins"></i>{{localize "beaversPartyStash.coins"}}<span class="hint">{{localize "beaversPartyStash.inStash"}}: <b>{{coinsTotal}}</b></span></h2>
-            <div class="bps-coins">
-                {{#each coins}}
-                    <div class="bps-coin">
-                        {{#if img}}<img src="{{img}}" alt="">{{/if}}
-                        <span class="cur">{{label}}</span>
-                        <span class="have" title="{{localize "beaversPartyStash.inStash"}}"><small>{{localize "beaversPartyStash.inStashShort"}}</small> {{have}}</span>
-                        <label class="amt"><small>{{localize "beaversPartyStash.amount"}}</small>
-                            <input type="number" min="0" step="1" value="0" data-id="{{id}}" data-label="{{label}}" aria-label="{{localize "beaversPartyStash.amount"}} {{label}}"></label>
-                    </div>
-                {{/each}}
-            </div>
-            {{#if me}}
-                <div class="bps-coin-actions" data-name="{{me.name}}">
-                    <button type="button" data-coins="in" disabled><i class="fas fa-arrow-right-to-bracket"></i><span>{{localize "beaversPartyStash.coinsIn" name=me.name amount="…"}}</span></button>
-                    <button type="button" data-coins="out" disabled><i class="fas fa-arrow-right-from-bracket"></i><span>{{localize "beaversPartyStash.coinsOut" name=me.name amount="…"}}</span></button>
-                    <span class="bps-none">{{localize "beaversPartyStash.coinsHint"}}</span>
-                </div>
-            {{else}}
-                <div class="bps-none">{{localize "beaversPartyStash.noActor"}}</div>
-            {{/if}}
-        </section>
 
         <section class="bps-sec">
             <h2><i class="fas fa-scale-balanced"></i>{{localize "beaversPartyStash.balance"}}<span class="hint">{{localize "beaversPartyStash.balanceHint"}}</span></h2>

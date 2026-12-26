@@ -13,7 +13,8 @@
     "devbuild": "node build.mjs dev",
     "devwatch": "node build.mjs devwatch",
     "release": "node build.mjs zip",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "readme:foundry": "node tools/readme-foundry.ts"
   },
   "prettier": {
     "tabWidth": 2,
