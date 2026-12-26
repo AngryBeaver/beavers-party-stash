@@ -1,0 +1,60 @@
+{
+  "beaversPartyStash": {
+    "title": "Party Stash",
+    "stashName": "Party Stash",
+    "carrierName": "Party Stash",
+    "itemCount": "{count} items",
+    "weightTotal": "weighs",
+    "party": "Party",
+    "partyHint": "the share of the stash's weight each one carries",
+    "shareHint": "The share of the stash's weight this member carries; the others carry the rest.",
+    "dropOnMember": "Drop an item of the stash here: it goes to {name}.",
+    "removeMember": "Remove from the party",
+    "noMembers": "Nobody is in the party yet.",
+    "addMember": "Gamemaster: drop an actor here to add it to the party.",
+    "items": "Items",
+    "itemsHint": "drop your items here; drag one onto an avatar to give it",
+    "value": "Value (price × quantity)",
+    "take": "Take",
+    "takeHint": "Take it: it goes to {name}. Shift: all of them.",
+    "dropItem": "drop an item of yours here",
+    "coins": "Coins",
+    "coinsIn": "{name} puts in {amount}",
+    "coinsOut": "{name} takes out {amount}",
+    "noActor": "Select your token or set your character to move coins.",
+    "balance": "Balance",
+    "balanceHint": "what each one put in and took out, by value then",
+    "itemsIn": "Items in",
+    "itemsOut": "Items out",
+    "net": "Net",
+    "coinsInCol": "Coins in",
+    "coinsOutCol": "Coins out",
+    "log": "Log",
+    "noLog": "Nothing moved yet.",
+    "putIn": "put in",
+    "tookOut": "took out",
+    "move": {
+      "title": "Move {name}",
+      "howMany": "How many (up to {max})?",
+      "ok": "Move"
+    },
+    "errors": {
+      "notYours": "You cannot move things of {name}.",
+      "notEnoughCoins": "{name} has not enough coins.",
+      "notEnoughInStash": "The stash has not enough coins.",
+      "needsGM": "A Gamemaster must be online to give it to an actor you do not own.",
+      "gone": "It is no longer in the stash."
+    },
+    "settings": {
+      "stashType": {
+        "name": "Stash actor type",
+        "hint": "The actor type the stash is made of, e.g. npc. Empty: the one Beaver's System Interface names for this system. Only used when the stash is made."
+      }
+    },
+    "inStash": "In the stash",
+    "inStashShort": "stash",
+    "amount": "amount",
+    "noCoins": "none",
+    "coinsHint": "Type an amount, then put it in or take it out."
+  }
+}

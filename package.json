@@ -1,0 +1,35 @@
+{
+  "name": "beavers-party-stash",
+  "title": "Beaver's Party Stash",
+  "version": "0.1.0",
+  "description": "<p>One shared stash for the party: items and coins, opened from the Party Stash item every member carries. Each member carries a share of its weight, and a balance shows who put in and who took out how much. Any game system that Beaver's System Interface supports.</p>",
+  "devDir": "c:/vtts/v14.368/Data/modules",
+  "type": "module",
+  "main": "src/main.ts",
+  "scripts": {
+    "build": "node build.mjs build",
+    "watch": "node build.mjs watch",
+    "clean": "node build.mjs clean",
+    "devbuild": "node build.mjs dev",
+    "devwatch": "node build.mjs devwatch",
+    "release": "node build.mjs zip",
+    "typecheck": "tsc --noEmit"
+  },
+  "prettier": {
+    "tabWidth": 2,
+    "semi": true,
+    "quoteProps": "consistent",
+    "trailingComma": "all",
+    "printWidth": 120
+  },
+  "devDependencies": {
+    "@foundryvtt/foundryvtt-cli": "^1.1.0",
+    "@league-of-foundry-developers/foundry-vtt-types": "^0.8.8-9",
+    "@types/node": "^22.0.0",
+    "archiver": "^7.0.1",
+    "beavers-system-interface": "^2.3.4",
+    "esbuild": "^0.25.1",
+    "typescript": "^5.9.3"
+  },
+  "packageManager": "pnpm@10.33.0"
+}
