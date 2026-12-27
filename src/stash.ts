@@ -1,6 +1,6 @@
 // The stash: one hidden actor of the system's own type (Beaver's System Interface configStashActorType, a Gamemaster
-// setting can override it). The players own it, so they move items in and out themselves; it is hidden from the
-// Actors sidebar. Its data lives in its flags:
+// setting can override it). The players own it, so they move items in and out themselves; only the Gamemaster
+// sees it in the Actors sidebar. Its data lives in its flags:
 //   members: [{ uuid, share }]   the party's actors and the share (%) of the stash's weight each carries, summing to 100
 // Its coins are items too, one per currency (flags.beavers-party-stash.currency): the system's own coin item where it
 // has one (pf2e, wfrp4e), else a loot item. They turn into what the system uses when they leave the stash.
@@ -133,6 +133,11 @@ function defaultMembers(): Member[] {
   return normalize(actors.map((a: any) => ({ uuid: a.uuid, share: 1 })));
 }
 
+/** the picture of the stash and of the Party Stash item: both show the same */
+export const STASH_IMG = "icons/containers/bags/pack-leather-brown.webp";
+/** the stash's picture up to 1.0.0 */
+const OLD_IMG = "icons/containers/chest/chest-reinforced-steel-brown.webp";
+
 /** the active Gamemaster makes the stash once */
 export async function ensureStash(): Promise<any> {
   let stash = stashActor();
@@ -140,7 +145,7 @@ export async function ensureStash(): Promise<any> {
     stash = await g.Actor.create({
       name: i18n("stashName"),
       type: stashType(),
-      img: "icons/containers/chest/chest-reinforced-steel-brown.webp",
+      img: STASH_IMG,
       ownership: { default: g.CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER },
       flags: {
         [NS]: { stash: true, members: defaultMembers(), log: [] },
@@ -148,6 +153,8 @@ export async function ensureStash(): Promise<any> {
       },
     });
   }
+  // a stash of 1.0.0 still with its old picture gets the Party Stash item's; a picture the Gamemaster chose stays
+  else if (stash.img === OLD_IMG) await stash.update({ img: STASH_IMG });
   if (stash && g.game.settings.get(NS, "stashId") !== stash.id) await g.game.settings.set(NS, "stashId", stash.id);
   return stash;
 }

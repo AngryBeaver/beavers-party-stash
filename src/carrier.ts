@@ -1,9 +1,9 @@
 // The "Party Stash" item every member carries: a click opens the stash, its weight is the member's share of the
 // stash's weight. The active Gamemaster gives it to the members, takes it from those who left and keeps the weights.
 
-import { NS, bsi, dataOf, g, hasWeight, i18n, isStash, round, stashActor, stashWeight } from "./stash.ts";
+import { NS, STASH_IMG, bsi, dataOf, g, hasWeight, i18n, isStash, round, stashActor, stashWeight } from "./stash.ts";
 
-export const IMG = "icons/containers/bags/pack-leather-brown.webp";
+export const IMG = STASH_IMG;
 
 /**
  * the type of the Party Stash item: in dnd5e a container, so Manage Currency lists it as a transfer target (the coins

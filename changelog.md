@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+- The Gamemaster sees the stash in the Actors sidebar ("Party Stash") and opens it from there, also before anyone is
+  in the party. The players still don't see it there; they open it from their Party Stash item.
+- The stash shows the same picture as the Party Stash item (the leather pack); a stash of 1.0.0 with the old chest
+  picture gets it when the world loads.
+
 ## 1.0.0
 - Needs Beaver's System Interface 2.8.2 or newer. Tested in 16 systems (README, Compatibility).
 - One shared stash for the party: a hidden actor of the system's own type (Beaver's System Interface names it per

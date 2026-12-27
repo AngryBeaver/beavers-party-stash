@@ -50,8 +50,9 @@ Hooks.on("updateActor", (actor: any, change: any) => {
   if (isStash(actor) && foundry.utils.hasProperty(change, `flags.${NS}`)) syncSoon();
 });
 
-// hidden from the Actors sidebar
+// hidden from the players' Actors sidebar (they open it from their Party Stash item); the Gamemaster sees it there
 Hooks.on("renderActorDirectory", (_app: any, html: any) => {
+  if (g.game.user?.isGM) return;
   const stash = stashActor();
   if (!stash) return;
   const root: HTMLElement = html instanceof HTMLElement ? html : html[0];

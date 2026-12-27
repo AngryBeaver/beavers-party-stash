@@ -9,7 +9,7 @@ One shared stash for the party: items and coins, opened from the **Party Stash**
 member carries a share of its weight, and a balance shows who put in and who took out how much.
 
 It is a game mechanic to balance loot and share it out more evenly, not a thing in the world: there is no wagon on the
-map and no actor in the sidebar. While an item is in the stash it belongs to nobody, so its magic works for no one.
+map and no actor in the players' sidebar. While an item is in the stash it belongs to nobody, so its magic works for no one.
 
 Any game system that [Beaver's System Interface](https://github.com/AngryBeaver/beavers-system-interface) supports
 (2.8.2 or newer).
@@ -19,8 +19,9 @@ Any game system that [Beaver's System Interface](https://github.com/AngryBeaver/
 ## How it works
 
 - **The stash** is made once by the Gamemaster's client when the world is ready. It is an actor of the system's own
-  type (npc in most systems), hidden from the Actors sidebar and owned by all players, so they move things in and out
-  themselves.
+  type (npc in most systems), owned by all players, so they move things in and out themselves. Only the Gamemaster
+  sees it in the Actors sidebar ("Party Stash"): a click opens the stash. The players open it from their Party Stash
+  item.
 - **The party** are the characters players own when the stash is made. The Gamemaster drops an actor onto the party
   to add it and removes one with ×.
 - **The Party Stash item**: every member has one in its inventory. A click on it opens the stash. Its weight is the
