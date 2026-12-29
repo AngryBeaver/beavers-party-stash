@@ -1,7 +1,7 @@
 {
   "name": "beavers-party-stash",
   "title": "Beaver's Party Stash",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "<p>One shared stash for the party: items and coins, opened from the Party Stash item every member carries. Each member carries a share of its weight, and a balance shows who put in and who took out how much. Any game system that Beaver's System Interface supports.</p>",
   "devDir": "c:/vtts/v14.368/Data/modules",
   "type": "module",
