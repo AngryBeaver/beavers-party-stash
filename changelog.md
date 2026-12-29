@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0
+- With Beaver's Crafting 5.7.0 or newer the stash is crafting's **shared inventory** (crafting's setting *Shared
+  inventory*: *Automatic* takes it). A party member's crafting pays costs from the stash as crafting's settings say
+  (default *stash last*: the crafter's own first, the stash what is missing); a crafter outside the party pays alone.
+- Only items count as ingredients, the coin items are coins: crafting pays with the stash's coins as they are,
+  the biggest first, never exchanged.
+- Recipes can put their results into the stash (crafting's recipe sheet: *Results go to: The shared inventory*).
+- The log names the recipe. A cost paid from the stash counts as taken out by the crafter (their balance), given back
+  when the crafting fails; a result put into the stash is loot: it counts for no member, like what the Gamemaster
+  adds.
+
+  ![stash-crafting.png](pictures/stash-crafting.png)
+
 ## 1.0.1
 - The Gamemaster sees the stash in the Actors sidebar ("Party Stash") and opens it from there, also before anyone is
   in the party. The players still don't see it there; they open it from their Party Stash item.

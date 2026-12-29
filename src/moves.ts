@@ -17,7 +17,7 @@ function canWrite(doc: any): boolean {
   return !!doc?.canUserModify?.(g.game.user, "update");
 }
 
-async function addLog(entries: Omit<LogEntry, "at" | "time" | "user">[], user = g.game.user?.name ?? "") {
+export async function addLog(entries: Omit<LogEntry, "at" | "time" | "user">[], user = g.game.user?.name ?? "") {
   const stash = stashActor();
   const log = dataOf(stash).log;
   const at = Date.now();
@@ -70,8 +70,13 @@ function hasCoins(actor: any, coins: Record<string, number>): boolean {
   return Object.entries(coins).every(([k, v]) => (Number(have[k]) || 0) >= v);
 }
 
+/** "5 Gold, 3 Silver" */
+export function coinsLabel(coins: Record<string, number>): string {
+  return Object.entries(coins).map(([k, v]) => `${v} ${currencyById(k)?.label ?? k}`).join(", ");
+}
+
 function coinsEntry(actor: any, coins: Record<string, number>, op: "in" | "out") {
-  const label = Object.entries(coins).map(([k, v]) => `${v} ${currencyById(k)?.label ?? k}`).join(", ");
+  const label = coinsLabel(coins);
   return { actor: actor.uuid, actorName: actor.name, op, name: label, img: COIN_IMG,
     qty: 1, value: bsi().currenciesToLowestValue(coins), coins: true, amounts: coins };
 }
@@ -99,6 +104,23 @@ async function addToStash(coins: Record<string, number>) {
     if (item) await item.update({ [bsi().itemQuantityAttribute]: qtyOf(item) + n });
     else await stash.createEmbeddedDocuments("Item", [await coinItemData(id, n)]);
   }
+}
+
+/**
+ * coins of the stash changed by Beaver's Crafting (src/crafting.ts): positive onto its coin items, negative taken from
+ * them, never exchanged. Crafting logs the move itself.
+ */
+export async function changeStashCoins(money: Record<string, number>) {
+  const stash = stashActor();
+  if (!stash) throw new Error(i18n("errors.noStash"));
+  const pay = Object.fromEntries(Object.entries(money).filter(([, v]) => v < 0).map(([k, v]) => [k, -Math.round(v)]));
+  for (const [id, n] of Object.entries(pay)) {
+    const item = coinItem(stash, id);
+    if (!item || qtyOf(item) < n) throw new Error(i18n("errors.notEnoughInStash"));
+  }
+  for (const [id, n] of Object.entries(pay)) await removeQty(coinItem(stash, id), n);
+  const add = clean(Object.fromEntries(Object.entries(money).filter(([, v]) => v > 0)));
+  if (Object.keys(add).length) await addToStash(add);
 }
 
 /** coins of an actor into the stash: they become its coin items */

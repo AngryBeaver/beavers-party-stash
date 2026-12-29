@@ -33,6 +33,17 @@
           "minimum": "2.8.2"
         }
       }
+    ],
+    "recommends": [
+      {
+        "id": "beavers-crafting",
+        "type": "module",
+        "manifest": "https://github.com/AngryBeaver/beavers-crafting/releases/latest/download/module.json",
+        "compatibility": {
+          "minimum": "5.7.0"
+        },
+        "reason": "Crafting pays costs from the stash and can put its results (loot) into it"
+      }
     ]
   },
   "compatibility": {

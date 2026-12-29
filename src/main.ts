@@ -13,6 +13,10 @@ import { carrierSheetClass, isCarrier, syncCarriers, syncSoon } from "./carrier.
 import { stashSheetClass } from "./sheet.ts";
 import { initDrops } from "./drops.ts";
 import { addCoins, coinsIn, coinsOut, initSocket, putIn, takeOut } from "./moves.ts";
+import { initCrafting } from "./crafting.ts";
+
+// Beaver's Crafting: the stash is its shared inventory (src/crafting.ts)
+initCrafting();
 
 Hooks.once("init", () => {
   registerSettings();

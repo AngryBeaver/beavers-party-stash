@@ -63,6 +63,24 @@ Any game system that [Beaver's System Interface](https://github.com/AngryBeaver/
 Per member: what it put in and took out, items by their value at the time (price × quantity) and coins, and the net.
 The log below lists every move: who, what, how many, when.
 
+## With Beaver's Crafting
+
+With [Beaver's Crafting](https://github.com/AngryBeaver/beavers-crafting) 5.7.0 or newer the stash is crafting's
+**shared inventory**: crafting's setting *Shared inventory* on *Automatic* (its default) takes it.
+
+- **Costs**: a party member's crafting pays from the stash as crafting's settings say: *stash last* (default, the
+  crafter's own items and coins first, the stash pays what is missing), *stash first* or *never*. Required items are
+  always the crafter's own. A crafter outside the party pays alone.
+- **Coins**: crafting pays with the stash's coins as they are, the biggest first, never exchanged; the crafter pays the
+  rest. The stash's coin items are never used as ingredients.
+- **Results**: a recipe with *Results go to: The shared inventory* puts its results into the stash, e.g. the loot of
+  [Beaver's Looting](https://github.com/AngryBeaver/beavers-looting).
+- **The log** names the recipe. A cost paid from the stash counts as taken out by the crafter in the balance (given
+  back when the crafting fails). A result put into the stash is loot: it counts for no member, like what the
+  Gamemaster adds.
+
+  ![stash-crafting.png](pictures/stash-crafting.png)
+
 ## Settings
 
 - **Stash actor type** (world): the actor type the stash is made of. Empty: the one Beaver's System Interface names

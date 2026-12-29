@@ -41,7 +41,8 @@
       "notEnoughCoins": "{name} has not enough coins.",
       "notEnoughInStash": "The stash has not enough coins.",
       "needsGM": "A Gamemaster must be online to give it to an actor you do not own.",
-      "gone": "It is no longer in the stash."
+      "gone": "It is no longer in the stash.",
+      "noStash": "There is no Party Stash yet: a Gamemaster must log in once."
     },
     "settings": {
       "stashType": {
@@ -54,6 +55,9 @@
     "coinsDialog": "Put coins in ({name})…",
     "coinsHave": "has {n}",
     "coinsPutIn": "Put in",
-    "added": "added"
+    "added": "added",
+    "crafting": {
+      "label": "Beaver's Party Stash"
+    }
   }
 }

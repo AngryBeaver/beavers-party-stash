@@ -278,6 +278,10 @@
     height: 22px;
     border: 0;
 }
+.beavers-party-stash .bps-log .bps-recipe {
+    color: var(--bps-muted);
+    font-style: normal;
+}
 .beavers-party-stash .bps-log small {
     color: var(--bps-muted);
 }

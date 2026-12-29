@@ -33,6 +33,8 @@ export interface LogEntry {
   coins?: boolean;
   /** coins: the amount of each */
   amounts?: Record<string, number>;
+  /** moved by Beaver's Crafting (1.1.0): the recipe */
+  recipe?: string;
 }
 
 export interface StashData {
