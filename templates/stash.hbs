@@ -34,16 +34,22 @@
 
         <section class="bps-sec">
             <h2><i class="fas fa-sack"></i>{{localize "beaversPartyStash.items"}}<span class="hint">{{localize "beaversPartyStash.itemsHint"}}</span></h2>
+            {{!-- the rows as most sheets draw items (li.item[data-item-id], .item-name with .title and .tags): other
+                  modules mark them as on a character's sheet; the look is this module's own (css), in every system --}}
             <div class="bps-items">
-                {{#each items}}
-                    <div class="bps-item {{#if coin}}coin{{/if}}" draggable="true" data-uuid="{{uuid}}">
-                        <img src="{{img}}" alt="">
-                        <span class="n">{{name}}</span>
-                        <span class="q">×{{qty}}</span>
-                        {{#if ../hasWeight}}<span class="w">{{weight}} {{../unit}}</span>{{/if}}
-                        <span class="v" title="{{localize "beaversPartyStash.value"}}">{{value}}</span>
-                        {{#if ../me}}<button type="button" class="bps-take" data-take="{{id}}" title="{{localize "beaversPartyStash.takeHint" name=../me.name}}"><i class="fas fa-hand"></i>{{localize "beaversPartyStash.take"}}</button>{{/if}}
-                    </div>
+                {{#each groups}}
+                    {{#if ../grouped}}<h3 class="bps-group"><i class="fas {{icon}}"></i>{{label}}<span>{{rows.length}}</span></h3>{{/if}}
+                    <ol class="bps-rows">
+                        {{#each rows}}
+                            <li class="item bps-item {{#if coin}}coin{{/if}}" draggable="true" data-item-id="{{id}}" data-uuid="{{uuid}}">
+                                <img src="{{img}}" alt="">
+                                <div class="item-name"><span class="title">{{name}}</span><span class="tags"></span></div>
+                                <span class="q">×{{qty}}</span>
+                                <span class="bps-facts">{{#if ../../hasWeight}}<span class="w">{{weight}} {{../../unit}}</span>{{/if}}{{#if value}}<span class="v" title="{{localize "beaversPartyStash.value"}}">{{value}}</span>{{/if}}</span>
+                                {{#if ../../me}}<button type="button" class="bps-take" data-take="{{id}}" title="{{localize "beaversPartyStash.takeHint" name=../../me.name}}"><i class="fas fa-hand"></i><span>{{localize "beaversPartyStash.take"}}</span></button>{{/if}}
+                            </li>
+                        {{/each}}
+                    </ol>
                 {{/each}}
                 <div class="bps-drop">{{localize "beaversPartyStash.dropItem"}}</div>
                 {{#if coinDialog}}
@@ -63,7 +69,7 @@
                 </tr></thead>
                 <tbody>
                     {{#each balance}}
-                        <tr><td>{{name}}</td><td>{{itemsIn}}</td><td>{{itemsOut}}</td><td class="net">{{itemsNet}}</td><td>{{coinsIn}}</td><td>{{coinsOut}}</td></tr>
+                        <tr><td>{{name}}</td><td data-label="{{localize "beaversPartyStash.itemsIn"}}">{{itemsIn}}</td><td data-label="{{localize "beaversPartyStash.itemsOut"}}">{{itemsOut}}</td><td class="net" data-label="{{localize "beaversPartyStash.net"}}">{{itemsNet}}</td><td data-label="{{localize "beaversPartyStash.coinsInCol"}}">{{coinsIn}}</td><td data-label="{{localize "beaversPartyStash.coinsOutCol"}}">{{coinsOut}}</td></tr>
                     {{/each}}
                 </tbody>
             </table>

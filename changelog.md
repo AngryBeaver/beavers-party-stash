@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0
+- The list: the coin items on top under the heading **Coins**, the items below under **Items** (headed when there
+  are both).
+- The rows are drawn as most sheets draw items (`li.item[data-item-id]`, `.item-name` with `.title` and `.tags`):
+  other modules mark them as on a character's sheet, e.g. the socket rings, flaws and magical trophy mark of Beaver's
+  Imbued Gear and the crafted icon of Beaver's Crafting. The look stays the stash's own in every system.
+- **Narrow**: a stash window narrower than 520px (a small window, or the stash on a mobile with Beaver's Mobile Pawn)
+  lays itself out in one column: weight and value under the name, Take as an icon, the balance one block per member,
+  the log's who and when under each line. It goes by the window's own width, not the screen's.
+
+  ![stash-narrow.png](pictures/stash-narrow.png)
+
 ## 1.1.0
 - With Beaver's Crafting 5.7.0 or newer the stash is crafting's **shared inventory** (crafting's setting *Shared
   inventory*: *Automatic* takes it). A party member's crafting pays costs from the stash as crafting's settings say

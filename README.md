@@ -34,6 +34,16 @@ Any game system that [Beaver's System Interface](https://github.com/AngryBeaver/
   ![carrier-dnd5e.png](pictures/carrier-dnd5e.png) ![carrier-swade.png](pictures/carrier-swade.png)
 - **Shares**: each member's percent of the weight, whole numbers that always add up to 100. Set one and the others
   carry the rest in the proportion they had. Players set the share of their own actors.
+- **The list**: the coin items on top, the items below, each under its own heading. The rows are drawn as most
+  sheets draw items, so other modules mark them here too, as on a character's sheet: the sockets of
+  [Beaver's Imbued Gear](https://github.com/AngryBeaver/beavers-imbued-gear), the crafted icon of
+  [Beaver's Crafting](https://github.com/AngryBeaver/beavers-crafting). The look is the stash's own, the same in every
+  system.
+- **Narrow**: a narrow stash window (or the stash on a mobile with
+  [Beaver's Mobile Pawn](https://github.com/AngryBeaver/beavers-mobile-pawn)) lays itself out in one column: weight and
+  value under the name, the balance one block per member, the log's who and when under each line.
+
+  ![stash-narrow.png](pictures/stash-narrow.png)
 
 ## Moving things
 
@@ -100,10 +110,11 @@ api.data();                           // { members: [{ uuid, share }], coins, lo
 
 ## Compatibility
 
-Tested on 2026-12-26 with Beaver's Party Stash 0.1.0 and Beaver's System Interface 2.8.2, in every system Beaver's
+Tested on 2026-12-31 with Beaver's Party Stash 1.2.0 and Beaver's System Interface 2.8.2, in every system Beaver's
 System Interface supports. In each: the stash is made of the system's actor type, members carry the Party Stash item
 (a click opens the stash, it weighs the share), an item in and out, an item dropped onto the Party Stash item on the
-sheet, coins in and out (the system's coins), the Gamemaster adds an item of the sidebar, the stash's sheet.
+sheet, coins in and out (the system's coins), the Gamemaster adds an item of the sidebar, the stash's sheet: its rows
+in the stash's own look, and narrow (380px) in one column with nothing sideways.
 
 | System | Version | Foundry | Stash actor type | Weight | Coins |
 |---|---|---|---|---|---|
@@ -111,7 +122,7 @@ sheet, coins in and out (the system's coins), the Gamemaster adds an item of the
 | CoC7 | 9.2 | 14.371 | container | – | – |
 | cyberpunk-red-core | v0.93.2 | 13.351 | container | – | ✅ |
 | D35E | 3.1.0 | 14.371 | npc | lb | ✅ |
-| daggerheart | 2.14.1 | 14.371 | character | – | ✅ |
+| daggerheart | 2.14.2 | 14.371 | character | – | ✅ |
 | dnd4e | 0.9.3 | 14.371 | NPC | lb | ✅ |
 | dnd5e | 6.1.2 | 14.371 | npc | lb | ✅ (Manage Currency) |
 | fallout | 11.17.1 | 14.371 | npc | lb | ✅ |

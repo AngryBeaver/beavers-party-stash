@@ -103,8 +103,14 @@ export function stashSheetClass() {
           value: coinIdOf(item) ? "" : valueText(valueOf(item)),
           coin: !!coinIdOf(item),
         }))
-        // coins first, then the items, by name
-        .sort((a: any, b: any) => Number(b.coin) - Number(a.coin) || a.name.localeCompare(b.name));
+        .sort((a: any, b: any) => a.name.localeCompare(b.name));
+      // the coin items on top, apart from the items
+      const coinRows = items.filter((i: any) => i.coin);
+      const itemRows = items.filter((i: any) => !i.coin);
+      const groups = [
+        { icon: "fa-coins", label: i18n("coins"), rows: coinRows },
+        { icon: "fa-sack", label: i18n("items"), rows: itemRows },
+      ].filter((group) => group.rows.length);
       const coins = currencies.map((c: any) => ({ id: c.id, label: c.label, img: c.component?.img, have: data.coins[c.id] ?? 0 }));
       // each coin as it is, not exchanged
       const coinsTotal = coins.filter((c: any) => c.have > 0).map((c: any) => `${c.have} ${c.label}`).join(", ") || i18n("noCoins");
@@ -143,6 +149,9 @@ export function stashSheetClass() {
         hasMembers: members.length > 0,
         me: me ? { uuid: me.uuid, name: me.name } : undefined,
         items,
+        groups,
+        // headed only when there are both
+        grouped: coinRows.length > 0 && itemRows.length > 0,
         coins,
         coinsTotal,
         // put coins in with a dialog: not where coins are items (drag them) or in dnd5e (Manage Currency)

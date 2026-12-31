@@ -11,6 +11,8 @@
     flex-direction: column;
     height: 100%;
     min-height: 0;
+    /* the narrow layout below goes by the sheet's own width: a small window, or the sheet on a mobile */
+    container: bps-sheet / inline-size;
 }
 .beavers-party-stash .bps-head {
     display: flex;
@@ -146,35 +148,130 @@
     flex-direction: column;
     gap: 4px;
 }
-.beavers-party-stash .bps-item {
+/* the coin items and the items apart (headed only when there are both) */
+.beavers-party-stash .bps-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 2px;
+    padding: 0;
+    border: 0;
+    font-size: .85em;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--bps-muted);
+}
+.beavers-party-stash .bps-group:first-child {
+    margin-top: 0;
+}
+.beavers-party-stash .bps-group::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--bps-line);
+}
+.beavers-party-stash .bps-group i {
+    color: var(--bps-acc);
+}
+.beavers-party-stash .bps-group span {
+    font-weight: normal;
+    order: 1;
+}
+/* the rows are li.item / .item-name / .title / .tags so other modules mark them; the look is this module's own: the
+   rules below set what a system's sheet css may set on those classes (dnd5e, pf2e, ...) */
+.beavers-party-stash ol.bps-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.beavers-party-stash ol.bps-rows > li.item.bps-item {
     display: grid;
-    grid-template-columns: 32px minmax(0, 1fr) auto auto auto auto;
+    grid-template-columns: 32px minmax(0, 1fr) auto auto auto;
     gap: 10px;
     align-items: center;
+    height: auto;
+    min-height: 0;
+    margin: 0;
     padding: 3px 8px 3px 3px;
     border: 1px solid var(--bps-line);
     border-radius: 6px;
     background: var(--bps-card);
+    box-shadow: none;
+    color: inherit;
+    font-size: inherit;
+    line-height: normal;
+    list-style: none;
     cursor: grab;
 }
-.beavers-party-stash .bps-item img {
+.beavers-party-stash ol.bps-rows > li.item.bps-item > img {
     width: 32px;
     height: 32px;
+    margin: 0;
     border: 0;
     border-radius: 4px;
+    object-fit: cover;
 }
-.beavers-party-stash .bps-item .n {
+.beavers-party-stash li.item.bps-item > .item-name {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    font-weight: normal;
+    flex: none;
+}
+.beavers-party-stash li.item.bps-item > .item-name > .title {
+    min-width: 0;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+    margin: 0;
+    font-size: inherit;
+    font-weight: normal;
+    color: inherit;
 }
-.beavers-party-stash .bps-item .q,
-.beavers-party-stash .bps-item .w,
-.beavers-party-stash .bps-item .v {
+.beavers-party-stash li.item.bps-item > .item-name > .tags {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex: none;
+    margin: 0;
+    padding: 0;
+}
+.beavers-party-stash li.item.bps-item > .item-name > .tags:empty {
+    display: none;
+}
+/* a mark another module puts behind the name (an icon, a picture); Crafting centres its crafted icon (margin: auto
+   !important), here it sits behind the name */
+.beavers-party-stash li.item.bps-item > .item-name > img {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0 !important;
+    border: 0;
+}
+.beavers-party-stash li.item.bps-item .q,
+.beavers-party-stash li.item.bps-item .bps-facts {
     font-size: .9em;
     color: var(--bps-muted);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+}
+.beavers-party-stash li.item.bps-item .bps-facts {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+.beavers-party-stash li.item.bps-item .bps-facts:empty {
+    display: none;
 }
 .beavers-party-stash .bps-take,
 .beavers-party-stash .bps-coin-actions button {
@@ -321,4 +418,107 @@
 }
 .bps-coin-ask small {
     opacity: .7;
+}
+
+/* ---------------------------------------------------------------- */
+/*  narrow: a small window, the sheet on a mobile (Beaver's Mobile Pawn) */
+/* ---------------------------------------------------------------- */
+@container bps-sheet (max-width: 520px) {
+    .beavers-party-stash .bps-head {
+        padding: 10px 12px;
+    }
+    .beavers-party-stash .bps-head img {
+        width: 40px;
+        height: 40px;
+    }
+    .beavers-party-stash .bps-head h1 {
+        font-size: 1.25em;
+    }
+    .beavers-party-stash .bps-meta {
+        flex-wrap: wrap;
+        column-gap: 4px;
+        row-gap: 0;
+    }
+    .beavers-party-stash .bps-scroll {
+        padding: 8px 10px 12px;
+        gap: 12px;
+    }
+    .beavers-party-stash .bps-sec h2 .hint {
+        display: none;
+    }
+    .beavers-party-stash .bps-member {
+        flex: 1 1 130px;
+        min-width: 0;
+    }
+    /* the Gamemaster's "drop an actor here" on a line of its own */
+    .beavers-party-stash .bps-addmember {
+        flex-basis: 100%;
+        min-width: 0;
+        min-height: 32px;
+    }
+    /* a row: picture, name and quantity; weight and value under the name; Take as an icon */
+    .beavers-party-stash ol.bps-rows > li.item.bps-item {
+        grid-template-columns: 32px minmax(0, 1fr) auto auto;
+        grid-template-areas: "img name qty take" "img facts facts take";
+        column-gap: 8px;
+        row-gap: 0;
+    }
+    .beavers-party-stash li.item.bps-item > img {
+        grid-area: img;
+    }
+    .beavers-party-stash li.item.bps-item > .item-name {
+        grid-area: name;
+    }
+    .beavers-party-stash li.item.bps-item > .q {
+        grid-area: qty;
+    }
+    .beavers-party-stash li.item.bps-item > .bps-facts {
+        grid-area: facts;
+        justify-content: flex-start;
+        font-size: .8em;
+    }
+    .beavers-party-stash li.item.bps-item > .bps-take {
+        grid-area: take;
+        padding: 0 8px;
+    }
+    .beavers-party-stash li.item.bps-item > .bps-take span {
+        display: none;
+    }
+    /* the balance: one block per member, each number with its label */
+    .beavers-party-stash .bps-balance,
+    .beavers-party-stash .bps-balance tbody {
+        display: block;
+    }
+    .beavers-party-stash .bps-balance thead {
+        display: none;
+    }
+    .beavers-party-stash .bps-balance tr {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 12px;
+        padding: 4px 0;
+        border-bottom: 1px solid var(--bps-line);
+    }
+    .beavers-party-stash .bps-balance td,
+    .beavers-party-stash .bps-balance td:first-child {
+        padding: 0;
+        border: 0;
+        text-align: left;
+    }
+    .beavers-party-stash .bps-balance td:first-child {
+        flex-basis: 100%;
+        font-weight: 700;
+    }
+    .beavers-party-stash .bps-balance td[data-label]::before {
+        content: attr(data-label) ": ";
+        color: var(--bps-muted);
+    }
+    /* the log: who and when under the line */
+    .beavers-party-stash .bps-log li {
+        grid-template-columns: 16px 22px minmax(0, 1fr);
+        row-gap: 0;
+    }
+    .beavers-party-stash .bps-log small {
+        grid-column: 3;
+    }
 }
